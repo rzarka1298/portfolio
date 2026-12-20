@@ -2,6 +2,7 @@ import { useEffect, useRef, lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import HomePage from './components/HomePage';
+import OpenSourcePage from './components/OpenSourcePage';
 import NotFound from './components/NotFound';
 import ScrollManager from './components/ScrollManager';
 import MotionProvider from './components/blueprint/MotionProvider';
@@ -85,6 +86,7 @@ export default function App() {
 
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/open-source" element={<OpenSourcePage />} />
           <Route
             path="/projects/:slug"
             element={

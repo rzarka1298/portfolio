@@ -1,0 +1,21 @@
+{
+  "generated_by": "oss-follow-up",
+  "version": 1,
+  "author": "rzarka1298",
+  "pull_requests": [
+    {
+      "repository": "apache/arrow-go",
+      "number": 1801,
+      "title": "fix(parquet/pqarrow): reject incomplete extension storage projections",
+      "url": "https://github.com/apache/arrow-go/pull/1801",
+      "merged_at": "2026-12-15T20:07:51Z"
+    },
+    {
+      "repository": "doordash-oss/oapi-codegen-dd",
+      "number": 214,
+      "title": "Format floating-point path parameters as plain decimals",
+      "url": "https://github.com/doordash-oss/oapi-codegen-dd/pull/214",
+      "merged_at": "2026-12-14T15:52:54Z"
+    }
+  ]
+}

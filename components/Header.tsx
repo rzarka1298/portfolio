@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../lib/theme';
 import { scrollToId } from '../lib/motion/lenis';
 import { cn } from '../lib/utils';
@@ -11,9 +11,12 @@ const navItems = [
   { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
+  { id: 'open-source', label: 'Open Source', path: '/open-source' },
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
 ];
+
+const homeSections = navItems.filter(item => !item.path);
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -29,7 +32,7 @@ function useActiveSection(enabled: boolean) {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => visible.set(e.target.id, e.isIntersecting));
-        const current = navItems.find((item) => visible.get(item.id));
+        const current = homeSections.find((item) => visible.get(item.id));
         if (current) setActive(current.id);
       },
       { rootMargin: '-35% 0px -60% 0px' },
@@ -38,9 +41,9 @@ function useActiveSection(enabled: boolean) {
     let attempts = 0;
     let timer: number | undefined;
     const observeAll = () => {
-      const els = navItems.map((i) => document.getElementById(i.id)).filter(Boolean) as HTMLElement[];
+      const els = homeSections.map((i) => document.getElementById(i.id)).filter(Boolean) as HTMLElement[];
       els.forEach((el) => observer.observe(el));
-      if (els.length < navItems.length && attempts++ < 20) timer = window.setTimeout(observeAll, 100);
+      if (els.length < homeSections.length && attempts++ < 20) timer = window.setTimeout(observeAll, 100);
     };
     observeAll();
     return () => {
@@ -90,6 +93,19 @@ export default function Header() {
     scrollToId(id);
   };
 
+  const navLink = (item: (typeof navItems)[number]) => ({
+    to: item.path ?? `/#${item.id}`,
+    onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      setMenuOpen(false);
+      if (isHome && !item.path) {
+        event.preventDefault();
+        scrollToId(item.id);
+      }
+    },
+    'aria-current': item.path === pathname ? 'page' as const : active === item.id ? 'location' as const : undefined,
+  });
+
   const themeLabel = theme === 'dark' ? 'Switch to light (paper) theme' : 'Switch to dark (blueprint) theme';
 
   return (
@@ -130,19 +146,14 @@ export default function Header() {
           </span>
         </a>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           <ul className="flex items-center">
             {navItems.map((item, i) => {
-              const isActive = active === item.id;
+              const isActive = active === item.id || pathname === item.path;
               return (
                 <li key={item.id}>
-                  <a
-                    href={`/#${item.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      go(item.id);
-                    }}
-                    aria-current={isActive ? 'location' : undefined}
+                  <Link
+                    {...navLink(item)}
                     className={cn(
                       'relative flex h-14 items-center gap-1.5 px-3 font-mono text-[0.6875rem] uppercase tracking-[0.14em] transition-colors',
                       isActive ? 'text-bp-ink' : 'text-bp-ink-dim hover:text-bp-ink',
@@ -159,7 +170,7 @@ export default function Header() {
                         transition={{ duration: 0.35, ease: EASE }}
                       />
                     )}
-                  </a>
+                  </Link>
                 </li>
               );
             })}
@@ -167,7 +178,7 @@ export default function Header() {
           <ThemeToggle theme={theme} onToggle={toggleTheme} label={themeLabel} />
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle theme={theme} onToggle={toggleTheme} label={themeLabel} />
           <button
             type="button"
@@ -204,25 +215,20 @@ export default function Header() {
             exit={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.35, ease: EASE }}
             data-lenis-prevent
-            className="bp-grid fixed inset-x-0 bottom-0 top-14 overflow-y-auto border-t border-bp-line-soft/40 md:hidden"
+            className="bp-grid fixed inset-x-0 bottom-0 top-14 overflow-y-auto border-t border-bp-line-soft/40 lg:hidden"
           >
             <ul className="px-4 py-6">
               {navItems.map((item, i) => (
                 <li key={item.id} className="border-b border-bp-line-soft/30">
-                  <a
-                    href={`/#${item.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      go(item.id);
-                    }}
-                    aria-current={active === item.id ? 'location' : undefined}
+                  <Link
+                    {...navLink(item)}
                     className="flex items-baseline gap-4 py-4"
                   >
                     <span className={cn('bp-label', active === item.id ? 'text-bp-signal-ink' : 'text-bp-line')}>
                       {String(i).padStart(2, '0')}
                     </span>
                     <span className="font-display text-3xl font-medium text-bp-ink">{item.label}</span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
